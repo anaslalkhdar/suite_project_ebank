@@ -26,3 +26,8 @@ eureka:
       defaultZone: http://localhost:8761/eureka/
     fetch-registry: true
     register-with-eureka: true
+
+# Keycloak: profil "secured" (docker compose up keycloak)
+ebank:
+  security:
+    enabled: false

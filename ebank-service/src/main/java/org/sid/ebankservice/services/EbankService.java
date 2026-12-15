@@ -2,6 +2,7 @@ package org.sid.ebankservice.services;
 
 import org.sid.ebankservice.clients.CustomerRestClient;
 import org.sid.ebankservice.entities.BankAccount;
+import org.sid.ebankservice.kafka.AccountEventPublisher;
 import org.sid.ebankservice.model.Customer;
 import org.sid.ebankservice.repositories.BankAccountRepository;
 import org.springframework.ai.tool.annotation.Tool;
@@ -16,10 +17,15 @@ import java.util.UUID;
 public class EbankService {
     private final BankAccountRepository bankAccountRepository;
     private final CustomerRestClient customerRestClient;
+    private final AccountEventPublisher accountEventPublisher;
 
-    public EbankService(BankAccountRepository bankAccountRepository, CustomerRestClient customerRestClient) {
+    public EbankService(
+            BankAccountRepository bankAccountRepository,
+            CustomerRestClient customerRestClient,
+            AccountEventPublisher accountEventPublisher) {
         this.bankAccountRepository = bankAccountRepository;
         this.customerRestClient = customerRestClient;
+        this.accountEventPublisher = accountEventPublisher;
     }
 
     @Tool(description = "Get all bank accounts")
@@ -50,12 +56,15 @@ public class EbankService {
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
-        if (account.getId() == null || account.getId().isBlank()) {
+        boolean created = account.getId() == null || account.getId().isBlank();
+        if (created) {
             account.setId(UUID.randomUUID().toString());
         }
         if (account.getCreatedAt() == null) {
             account.setCreatedAt(new Date());
         }
-        return bankAccountRepository.save(account);
+        BankAccount saved = bankAccountRepository.save(account);
+        accountEventPublisher.publish(created ? "ACCOUNT_CREATED" : "ACCOUNT_UPDATED", saved);
+        return saved;
     }
 }
