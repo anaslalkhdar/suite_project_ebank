@@ -30,6 +30,7 @@ Telegram ──► Bot API ──► Chatbot IA ──► MCP ──► Crédit 
 | angular-front | 4200 | Comptes, Crédits, Analytics, Assistant IA |
 | Keycloak | 8080 | Realm `ebank` (CLIENT / CONSEILLER) |
 | Kafka | 9092 | Topic `bank-account-events` |
+| spring-batch-tp | 8077 | TP Spring Batch 6 (CSV transactions, Boot 4) |
 
 ## Démarrage rapide (sans Kafka / Keycloak)
 
@@ -99,3 +100,14 @@ Port **8081** : REST, Data REST, Swagger, GraphQL (voir historique README / modu
 ```powershell
 .\mvnw.cmd -pl bank-account-service spring-boot:run
 ```
+
+## TP Spring Batch 6 — `spring-batch-tp`
+
+Module indépendant (Spring Boot 4, Java 21). Import CSV `transactions.csv`, validation des comptes, mise à jour des soldes, workflows séquentiels et parallèles.
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot'
+.\mvnw.cmd -f spring-batch-tp\pom.xml spring-boot:run
+```
+
+Puis : http://localhost:8077/startJob — détails dans `spring-batch-tp/README.md`.
